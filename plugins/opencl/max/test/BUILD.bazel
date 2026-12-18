@@ -34,7 +34,8 @@ _DEVICE_TESTS = [
 
 # TODO(opencl): remove once aggregate kernel parameters are passed
 # `byval`. The Intel CPU runtime's compiler crashes on a direct aggregate
-# parameter whose second or later member is read (docs/spirv.md).
+# parameter whose second or later member is read (docs/spirv.md), and so does
+# the adreno850 runtime's.
 _NOT_ON_INTEL_CPU_TESTS = [
     "opencl_struct_args.mojo",
 ]
@@ -42,6 +43,7 @@ _NOT_ON_INTEL_CPU_TESTS = [
 # Extra compatibility per test, beyond the OpenCL accelerator itself.
 _DEVICE_COMPATIBILITY = {
     src: select({
+        "//plugins/opencl:adreno_850": ["@platforms//:incompatible"],
         "//plugins/opencl:intel_cpu": ["@platforms//:incompatible"],
         "//conditions:default": [],
     })

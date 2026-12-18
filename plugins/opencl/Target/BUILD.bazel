@@ -24,6 +24,7 @@ config_setting(
         "bmg_g21",
         "intel_cpu",
         "pocl_cpu",
+        "adreno_850",
     ]
 ]
 
@@ -55,6 +56,10 @@ modular_shared_library(
         ":pocl_cpu_device": [
             "MODULAR_OPENCL_DEVICE_FILTER=1",
             'MODULAR_OPENCL_DEVICE_ARCH=\\"pocl-cpu\\"',
+        ],
+        ":adreno_850_device": [
+            "MODULAR_OPENCL_DEVICE_FILTER=1",
+            'MODULAR_OPENCL_DEVICE_ARCH=\\"adreno850\\"',
         ],
         ":any_opencl_device": ["MODULAR_OPENCL_DEVICE_FILTER=2"],
         "//conditions:default": ["MODULAR_OPENCL_DEVICE_FILTER=0"],

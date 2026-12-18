@@ -25,6 +25,8 @@
 static constexpr cl_uint kIntelVendorId = 0x8086;
 /// PoCL's Khronos-assigned vendor id.
 static constexpr cl_uint kPoCLVendorId = 0x10006;
+/// Qualcomm's PCI vendor id, which its Adreno OpenCL runtime reports.
+static constexpr cl_uint kQualcommVendorId = 0x5143;
 
 static std::optional<std::string>
 deviceString(const OpenCLApi &api, cl_device_id device, cl_device_info param) {
@@ -75,6 +77,15 @@ static std::optional<std::string> classify(const OpenCLApi &api,
 
   if (*vendorId == kPoCLVendorId)
     return "pocl-cpu";
+
+  if (*vendorId == kQualcommVendorId) {
+    // CL_DEVICE_NAME is "QUALCOMM Adreno(TM) 850"; the runtime reports no IP
+    // version, so the name is the only exact identification.
+    std::optional<std::string> name = deviceString(api, device, CL_DEVICE_NAME);
+    if (name && name->find("Adreno(TM) 850") != std::string::npos)
+      return "adreno850";
+    return std::nullopt;
+  }
 
   if (*vendorId == kIntelVendorId) {
     // The CPU runtime reports no IP version, so the device type names it.

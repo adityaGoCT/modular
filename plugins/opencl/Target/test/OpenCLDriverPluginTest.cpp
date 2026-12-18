@@ -459,7 +459,7 @@ TEST_F(OpenCLDriverDeviceTest, ArchPropertyWritesATerminatedArchInBounds) {
   // The arch names in `max/mojo/max/_plugin/opencl/targets.mojo`.
   std::string archName(arch);
   EXPECT_TRUE(archName == "pocl-cpu" || archName == "bmg-g21" ||
-              archName == "intel-cpu")
+              archName == "adreno850" || archName == "intel-cpu")
       << "unexpected arch " << archName;
 }
 
@@ -2017,10 +2017,11 @@ TEST_F(OpenCLDriverKernelTest, NullPointerArgumentsBindForAnUnusedLaunch) {
 TEST_F(OpenCLDriverKernelTest, StructArgumentIsPassedByValue) {
   // TODO(opencl): remove once aggregate kernel parameters are passed
   // `byval`. The Intel CPU runtime's compiler crashes on a direct aggregate
-  // parameter whose second or later member is read (docs/spirv.md).
-  if (deviceArch() == "intel-cpu")
-    GTEST_SKIP() << "the Intel CPU runtime cannot compile direct aggregate "
-                    "kernel parameters";
+  // parameter whose second or later member is read (docs/spirv.md), and so
+  // does the adreno850 runtime's, in clBuildProgram.
+  if (deviceArch() == "intel-cpu" || deviceArch() == "adreno850")
+    GTEST_SKIP() << "this runtime cannot compile direct aggregate kernel "
+                    "parameters";
   std::vector<char> spirv = readSpirvFixture("OPENCL_SPIRV_STRUCT_ARG");
   ASSERT_FALSE(spirv.empty())
       << "OPENCL_SPIRV_STRUCT_ARG names no readable SPIR-V file";
@@ -2058,10 +2059,11 @@ TEST_F(OpenCLDriverKernelTest, StructArgumentIsPassedByValue) {
 TEST_F(OpenCLDriverKernelTest, StructHoldingAPointerIsPassedByValue) {
   // TODO(opencl): remove once aggregate kernel parameters are passed
   // `byval`. The Intel CPU runtime's compiler crashes on a direct aggregate
-  // parameter whose second or later member is read (docs/spirv.md).
-  if (deviceArch() == "intel-cpu")
-    GTEST_SKIP() << "the Intel CPU runtime cannot compile direct aggregate "
-                    "kernel parameters";
+  // parameter whose second or later member is read (docs/spirv.md), and so
+  // does the adreno850 runtime's, in clBuildProgram.
+  if (deviceArch() == "intel-cpu" || deviceArch() == "adreno850")
+    GTEST_SKIP() << "this runtime cannot compile direct aggregate kernel "
+                    "parameters";
   std::vector<char> spirv = readSpirvFixture("OPENCL_SPIRV_STRUCT_ARG");
   ASSERT_FALSE(spirv.empty())
       << "OPENCL_SPIRV_STRUCT_ARG names no readable SPIR-V file";

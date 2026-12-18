@@ -111,3 +111,19 @@ toolchain(
     toolchain = ":opencl_intel_cpu_copts_toolchain_impl",
     toolchain_type = "@rules_mojo//:copts_toolchain_type",
 )
+
+mojo_copts_toolchain(
+    name = "opencl_adreno850_copts_toolchain_impl",
+    copts = ["--target-accelerator=opencl:adreno850"],
+    precompile_copts = [],
+)
+
+toolchain(
+    name = "opencl_adreno850_copts_toolchain",
+    target_compatible_with = [
+        "//plugins/opencl:opencl_accelerator",
+        "//plugins/opencl:adreno_850",
+    ],
+    toolchain = ":opencl_adreno850_copts_toolchain_impl",
+    toolchain_type = "@rules_mojo//:copts_toolchain_type",
+)

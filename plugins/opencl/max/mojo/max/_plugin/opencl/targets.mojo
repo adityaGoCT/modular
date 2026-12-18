@@ -12,11 +12,12 @@
 # ===----------------------------------------------------------------------=== #
 """Registers the OpenCL devices this plugin drives as target accelerators.
 
-Three devices: the Intel Arc B580 (`bmg-g21`) through the Intel OpenCL GPU
+Four devices: the Intel Arc B580 (`bmg-g21`) through the Intel OpenCL GPU
 runtime, the host CPU (`intel-cpu`) through the Intel oneAPI OpenCL CPU
-runtime, and the PoCL CPU device (`pocl-cpu`). Every `GPUInfo` number comes from an
-OpenCL device query; the plugin's `docs/driver-plugin.md` records the
-readings, and each number names its query.
+runtime, the PoCL CPU device (`pocl-cpu`), and the Qualcomm Adreno 850
+(`adreno850`) through the phone's own OpenCL runtime. Every `GPUInfo` number
+comes from an OpenCL device query; the plugin's `docs/driver-plugin.md`
+records the readings, and each number names its query.
 
 ## Why a plugin needs this
 
@@ -80,6 +81,7 @@ struct OpenCLTargetCollection(TargetAcceleratorCollection):
         INTEL_ARC_B580._with_cli_values[["bmg-g21", "b580", "arc-b580"]],
         POCL_CPU      ._with_cli_values[["pocl-cpu"                    ]],
         INTEL_CPU     ._with_cli_values[["intel-cpu"                   ]],
+        ADRENO_850    ._with_cli_values[["adreno850"                   ]],
     ]().values
     # fmt: on
 
@@ -286,3 +288,66 @@ comptime INTEL_CPU = TargetAccelerator[
     _intel_cpu_target,
 ]()
 """Intel oneAPI OpenCL CPU device configuration."""
+
+
+# ===-----------------------------------------------------------------------===#
+# Qualcomm Adreno 850 (adreno850)
+# ===-----------------------------------------------------------------------===#
+
+# Read on a Snapdragon SM8975 reference phone, OpenCL 3.0 QUALCOMM build 0891.7.
+comptime Adreno850Family = AcceleratorArchitectureFamily(
+    # clGetKernelSubGroupInfo(CL_KERNEL_MAX_SUB_GROUP_SIZE_FOR_NDRANGE) for
+    # work-groups of 64 to 1024 work-items.
+    warp_size=64,
+    # OpenCL reports no per-compute-unit thread limit, so this repeats
+    # CL_DEVICE_MAX_WORK_GROUP_SIZE.
+    threads_per_multiprocessor=1024,
+    # CL_DEVICE_LOCAL_MEM_SIZE.
+    shared_memory_per_multiprocessor=32 * _kb,
+    # OpenCL cannot report the register-file size; zero rather than a guess,
+    # because it feeds occupancy math.
+    max_registers_per_block=0,
+    # CL_DEVICE_MAX_WORK_GROUP_SIZE.
+    max_thread_block_size=1024,
+)
+"""Architecture family of the Qualcomm Adreno 850."""
+
+
+comptime _adreno850_target = CompilationTarget[
+    _mlir_value=__mlir_attr[
+        `#kgen.target<`,
+        `triple = "spirv64-unknown-unknown", `,
+        `arch = "adreno850", `,
+        `stdlib_plugin = "opencl", `,
+        `opaque_plugin = `,
+        OPENCL_PLUGINS,
+        `, `,
+        `features = "", `,
+        `data_layout = "e-i64:64-v16:16-v24:32-v32:32-v48:64-v96:128-v192:256-v256:256-v512:512-v1024:1024-n8:16:32:64-G1", `,
+        `index_bit_width = 64, `,
+        `simd_bit_width = 64, `,
+        `accelerator_arch = "opencl"`,
+        `> : !kgen.target`,
+    ]
+]()
+"""Target configuration for the Qualcomm Adreno 850."""
+
+
+comptime ADRENO_850 = TargetAccelerator[
+    GPUInfo.from_family(
+        family=Adreno850Family,
+        name="Qualcomm Adreno 850",
+        # See constraints 1 and 2 in the module docstring.
+        api="opencl",
+        # See constraint 3 in the module docstring.
+        arch_name="adreno850",
+        # CL_DEVICE_VERSION ("OpenCL 3.0 Adreno(TM) 850") gives the OpenCL
+        # version it implements; the device reports no IP version.
+        compute=3.0,
+        version="opencl_3.0",
+        # CL_DEVICE_MAX_COMPUTE_UNITS.
+        sm_count=12,
+    ),
+    _adreno850_target,
+]()
+"""Qualcomm Adreno 850 configuration."""

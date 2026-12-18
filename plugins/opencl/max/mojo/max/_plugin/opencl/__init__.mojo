@@ -24,7 +24,12 @@ from max.gpu.sync.sync import _BarrierPluginHookFnType
 
 from .._trait import DefaultMaxPluginHooks, MaxPlugin, MaxPluginHooks
 from .std_plugin import OpenCLPlugin
-from .targets import BmgG21Family, IntelCpuFamily, PoclCpuFamily
+from .targets import (
+    Adreno850Family,
+    BmgG21Family,
+    IntelCpuFamily,
+    PoclCpuFamily,
+)
 
 
 @inline(.always)
@@ -52,7 +57,9 @@ struct OpenCLMaxPluginHooks[hooks_target: CompilationTarget](MaxPluginHooks):
     comptime warp_size = (
         BmgG21Family.warp_size if Self.hooks_target._arch()
         == "bmg-g21" else IntelCpuFamily.warp_size if Self.hooks_target._arch()
-        == "intel-cpu" else PoclCpuFamily.warp_size
+        == "intel-cpu" else Adreno850Family.warp_size if (
+            Self.hooks_target._arch() == "adreno850"
+        ) else PoclCpuFamily.warp_size
     )
     comptime barrier_fn: OptionalReg[_BarrierPluginHookFnType] = _barrier
 
