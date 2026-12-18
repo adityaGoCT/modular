@@ -58,6 +58,7 @@ M_driver_status_t M_driver_queue_create(M_driver_context_t context,
     api.clReleaseCommandQueue(clQueue);
     return M_DRIVER_STATUS_OUT_OF_MEMORY;
   }
+  trackQueue(context->context, clQueue);
   *queue = created;
   return M_DRIVER_STATUS_SUCCESS;
 }
@@ -69,6 +70,7 @@ M_driver_status_t M_driver_queue_destroy(M_driver_context_t context,
   if (queue == nullptr)
     return M_DRIVER_STATUS_BAD_QUEUE;
   // The release flushes; commands already enqueued still run.
+  untrackQueue(context->context, queue->queue);
   cl_int err = context->api->clReleaseCommandQueue(queue->queue);
   delete queue;
   return toDriverStatus(err);

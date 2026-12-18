@@ -16,9 +16,11 @@
 // and a core `cl_mem` is an opaque object rather than an address, so device
 // memory must be USM.
 //
-// TODO(opencl): add coarse-grain SVM (clSVMAlloc) as a second memory
-// model once a device this plugin can name reports SVM but not USM. Both
-// devices supported today expose USM.
+// A device that reports OpenCL 2.0 coarse-grain buffer SVM but not Intel USM
+// gets the same table backed by SVM: `clSVMAlloc` pointers are raw device
+// addresses too, so the rest of the driver is unchanged. Device memory is
+// coarse-grain; host (pinned) memory is a fine-grain buffer, which the host can
+// touch without a map.
 //
 //===----------------------------------------------------------------------===//
 
@@ -51,5 +53,12 @@ struct UsmApi {
 /// export extension functions.
 std::optional<UsmApi> resolveUsm(const OpenCLApi &api, cl_platform_id platform,
                                  cl_device_id device);
+
+/// Records the in-order queues of each `cl_context`. `clSVMFree` does not wait
+/// for enqueued commands, unlike `clMemBlockingFreeINTEL`, so the SVM free
+/// finishes the context's queues first. Called where a queue is created and
+/// before it is released.
+void trackQueue(cl_context context, cl_command_queue queue);
+void untrackQueue(cl_context context, cl_command_queue queue);
 
 #endif // PLUGINS_OPENCL_TARGET_LIB_OPENCLDRIVER_USM_H

@@ -58,6 +58,14 @@ struct OpenCLApi {
   /// struct holding a pointer needs it, so its absence makes that kernel
   /// unsupported rather than hiding every device.
   decltype(&::clSetKernelExecInfo) clSetKernelExecInfo = nullptr;
+  /// Optional: the OpenCL 2.0 shared virtual memory (SVM) entry points, null
+  /// when the runtime lacks them. They back device memory on a device that
+  /// reports SVM but not Intel USM (`resolveUsm` in `Usm.cpp`).
+  decltype(&::clSVMAlloc) clSVMAlloc = nullptr;
+  decltype(&::clSVMFree) clSVMFree = nullptr;
+  decltype(&::clEnqueueSVMMemcpy) clEnqueueSVMMemcpy = nullptr;
+  decltype(&::clEnqueueSVMMemFill) clEnqueueSVMMemFill = nullptr;
+  decltype(&::clSetKernelArgSVMPointer) clSetKernelArgSVMPointer = nullptr;
 };
 
 /// Returns the process-wide entry-point table, or null when no usable OpenCL

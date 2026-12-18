@@ -67,9 +67,11 @@ M_driver_status_t M_driver_context_create(M_driver_device_t device,
     return toDriverStatus(err);
   }
 
+  trackQueue(clContext, syncQueue);
   auto *created =
       new (std::nothrow) M_driver_context{device, api, clContext, syncQueue};
   if (created == nullptr) {
+    untrackQueue(clContext, syncQueue);
     api->clReleaseCommandQueue(syncQueue);
     api->clReleaseContext(clContext);
     return M_DRIVER_STATUS_OUT_OF_MEMORY;
@@ -84,6 +86,7 @@ M_driver_status_t M_driver_context_destroy(M_driver_context_t context) {
   if (context == nullptr)
     return M_DRIVER_STATUS_BAD_CONTEXT;
   // The queue holds a reference to the context, so it goes first.
+  untrackQueue(context->context, context->syncQueue);
   cl_int queueStatus = context->api->clReleaseCommandQueue(context->syncQueue);
   cl_int contextStatus = context->api->clReleaseContext(context->context);
   delete context;

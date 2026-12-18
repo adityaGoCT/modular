@@ -98,6 +98,14 @@ static const OpenCLApi *loadOpenCLApi() {
     return nullptr;
   api.clSetKernelExecInfo = reinterpret_cast<decltype(api.clSetKernelExecInfo)>(
       dlsym(handle, "clSetKernelExecInfo"));
+#define OPTIONAL(name)                                                         \
+  api.name = reinterpret_cast<decltype(api.name)>(dlsym(handle, #name))
+  OPTIONAL(clSVMAlloc);
+  OPTIONAL(clSVMFree);
+  OPTIONAL(clEnqueueSVMMemcpy);
+  OPTIONAL(clEnqueueSVMMemFill);
+  OPTIONAL(clSetKernelArgSVMPointer);
+#undef OPTIONAL
 
 #ifdef __APPLE__
   // A symlink or an explicit path can still lead to the framework.
